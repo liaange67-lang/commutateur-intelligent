@@ -136,43 +136,56 @@
       <section class="panel history-panel"><div class="panel-heading"><div><span class="eyebrow">TRAÇABILITÉ</span><h2>Historique des commutations</h2></div><button class="text-btn" onclick="effacerHistorique()">Effacer l'historique</button></div><p class="panel-note">Les événements de cette session sont affichés ci-dessous.</p><ul id="full-history"><li class="empty-history">Aucune opération enregistrée.</li></ul></section>
     </section>
 
-    <section class="page" id="settings">
-      <div class="page-intro"><span class="eyebrow">CONFIGURATION</span><h2>Paramètres MQTT</h2><p>Renseignez les paramètres de votre déploiement EMQX Cloud.</p></div>
-      <div class="settings-grid">
-        <section class="panel settings-panel">
-          <div class="panel-heading"><div><span class="eyebrow">CONNEXION SÉCURISÉE</span><h3>Serveur MQTT sur WebSocket TLS</h3></div><span class="secure-chip">WSS / TLS</span></div>
-          <form id="mqtt-settings-form">
-            <label for="mqtt-host">Adresse du serveur (sans https://)</label>
-            <input id="mqtt-host" name="host" type="text" placeholder="votre-deploiement.emqxsl.com" autocomplete="url" required>
-            <div class="form-row">
-              <div><label for="mqtt-port">Port WSS</label><input id="mqtt-port" name="port" type="number" value="8084" required></div>
-              <div><label for="mqtt-path">Chemin WebSocket</label><input id="mqtt-path" name="path" type="text" value="/mqtt" required></div>
-            </div>
-            <label for="mqtt-username">Nom d'utilisateur MQTT</label>
-            <input id="mqtt-username" name="username" type="text" placeholder="commutateur_user" autocomplete="username" required>
-            <label for="mqtt-password">Mot de passe MQTT</label>
-            <input id="mqtt-password" name="password" type="password" placeholder="Saisir le mot de passe MQTT" autocomplete="new-password" required>
-            <div class="form-row">
-              <div><label for="topic-command">Topic de commande</label><input id="topic-command" name="commandTopic" type="text" value="commutateur/commande" required></div>
-              <div><label for="topic-state">Topic d'état</label><input id="topic-state" name="stateTopic" type="text" value="commutateur/etat" required></div>
-            </div>
-            <div class="settings-actions"><button class="primary-btn" type="submit">Enregistrer et connecter <span>↗</span></button><button class="secondary-btn" type="button" id="disconnect-btn">Déconnecter</button></div>
-            <p class="form-feedback" id="settings-feedback" role="status">Les paramètres ne sont pas encore configurés.</p>
-          </form>
-        </section>
-        <aside class="panel info-panel">
-          <span class="info-icon">ⓘ</span><h3>Informations importantes</h3>
-          <ul>
-            <li>Utilisez le port <strong>8084</strong> et le chemin <strong>/mqtt</strong> pour EMQX Cloud en WSS.</li>
-            <li>Le client ID doit correspondre à l'autorisation configurée : <strong>application_commutateur</strong>.</li>
-            <li>Les commandes envoyées sont : <strong>PV</strong>, <strong>SOCADEL1</strong>, <strong>SOCADEL2</strong> et <strong>STOP</strong>.</li>
-            <li>Le serveur ESP32 doit publier son état sur le topic indiqué.</li>
-          </ul>
-          <div class="security-note"><strong>Confidentialité</strong><p>Le mot de passe est enregistré dans le stockage local de ce navigateur pour permettre la reconnexion. Ne partagez pas cet appareil ni le profil du navigateur. Pour un déploiement public, préférez une authentification temporaire ou un service intermédiaire sécurisé.</p></div>
-        </aside>
+    
+<section class="page" id="settings">
+  <div class="page-intro">
+    <span class="eyebrow">ACCÈS SÉCURISÉ</span>
+    <h2>Accès à l'application</h2>
+    <p>Entrez le code d'accès communiqué par le propriétaire pour commander les sources d'énergie.</p>
+  </div>
+
+  <section class="panel settings-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">AUTORISATION</span>
+        <h3>Code d'accès</h3>
       </div>
-      <section class="panel system-panel settings-status"><div class="panel-heading"><h3>État de la liaison</h3></div><div class="system-row"><span>Connexion MQTT</span><strong id="settings-mqtt-status" class="offline">Déconnectée</strong></div><div class="system-row"><span>Dernier état reçu</span><strong id="settings-last-state">Aucun</strong></div></section>
-    </section>
+      <span class="secure-chip">ACCÈS PRIVÉ</span>
+    </div>
+
+    <form id="access-code-form">
+      <label for="access-code">Code d'accès commun</label>
+      <input
+        id="access-code"
+        type="password"
+        placeholder="Entrez votre code d'accès"
+        autocomplete="current-password"
+        required
+      >
+      <div class="settings-actions">
+        <button class="primary-btn" type="submit">
+          Accéder à l'application <span>↗</span>
+        </button>
+      </div>
+      <p class="form-feedback" id="access-feedback" role="status">
+        L'accès nécessite un code valide.
+      </p>
+    </form>
+  </section>
+
+  <section class="panel system-panel settings-status">
+    <div class="panel-heading"><h3>État de la liaison</h3></div>
+    <div class="system-row">
+      <span>Connexion MQTT</span>
+      <strong id="settings-mqtt-status" class="offline">Déconnectée</strong>
+    </div>
+    <div class="system-row">
+      <span>Dernier état reçu</span>
+      <strong id="settings-last-state">Aucun</strong>
+    </div>
+  </section>
+</section>
+
 
     <footer>COMMUTATEUR INTELLIGENT <span>•</span> SUPERVISION ÉNERGÉTIQUE IoT</footer>
   </main>
