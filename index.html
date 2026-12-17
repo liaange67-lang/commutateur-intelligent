@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#091426">
+  <meta name="description" content="Supervision et commande du commutateur intelligent">
+  <title>Commutateur Intelligent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Commutateur intelligent">
+      <span class="brand-mark">ϟ</span>
+      <span class="brand-copy"><strong>COMMUTATEUR</strong><small>SMART ENERGY</small></span>
+    </a>
+
+    <div class="menu-label">ESPACE DE CONTRÔLE</div>
+    <nav class="navigation">
+      <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Vue générale</button>
+      <button class="nav-item" data-page="sources"><span class="nav-icon">ϟ</span>Sources d'énergie</button>
+      <button class="nav-item" data-page="history"><span class="nav-icon">◷</span>Historique</button>
+      <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Paramètres MQTT</button>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-system">
+      <span class="pulse-dot" id="sidebar-dot"></span>
+      <div><strong id="sidebar-connection">Hors ligne</strong><small>État de la liaison MQTT</small></div>
+    </div>
+    <div class="sidebar-footer">PROJET IoT · ESP32 · MODE MANUEL</div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="breadcrumb">SUPERVISION <span>/</span> <b id="page-name">VUE GÉNÉRALE</b></div>
+        <h1 id="page-title">Vue générale</h1>
+        <p class="subtitle">Pilotez vos trois sources d'énergie depuis une interface unique.</p>
+      </div>
+      <div class="connection-pill" id="connection-pill">
+        <span class="pulse-dot"></span><span id="connection-text">MQTT déconnecté</span>
+      </div>
+    </header>
+
+    <section class="page active" id="dashboard">
+      <section class="hero">
+        <div class="hero-content">
+          <span class="eyebrow"><span class="eyebrow-line"></span> GESTION ÉNERGÉTIQUE INTELLIGENTE</span>
+          <h2>Le contrôle de votre énergie,<br><span>en toute simplicité.</span></h2>
+          <p>Une supervision centralisée pour votre installation photovoltaïque et vos deux arrivées SOCADEL.</p>
+          <div class="hero-tags"><span>● COMMANDE MANUELLE</span><span>◆ CONTRÔLE À DISTANCE</span></div>
+        </div>
+        <div class="hero-orbit" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core">⚡</div></div>
+      </section>
+
+      <div class="section-heading">
+        <div><span class="eyebrow">SYNTHÈSE</span><h2>État de l'installation</h2><p>Informations reçues de l'ESP32 via MQTT.</p></div>
+        <span class="live-label"><span class="live-dot"></span> SURVEILLANCE</span>
+      </div>
+
+      <div class="metrics-grid">
+        <article class="metric-card metric-active">
+          <div class="metric-top"><span class="metric-icon cyan-icon">ϟ</span><span class="metric-kicker">SÉLECTION</span></div>
+          <div class="metric-label">Source active</div><strong id="active-source">Aucune</strong><small id="source-description">Aucune source sélectionnée</small>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-icon violet-icon">▤</span><span class="metric-kicker">DISPONIBILITÉ</span></div>
+          <div class="metric-label">Sources pilotables</div><strong>03</strong><small>PV · SOCADEL 1 · SOCADEL 2</small>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-icon green-icon">◉</span><span class="metric-kicker">COMMUNICATION</span></div>
+          <div class="metric-label">Connexion MQTT</div><strong id="connection-state">Hors ligne</strong><small id="last-update">En attente de connexion</small>
+        </article>
+      </div>
+
+      <div class="section-heading source-heading">
+        <div><span class="eyebrow">COMMANDE À DISTANCE</span><h2>Choisir une source</h2><p>Une seule source doit être sélectionnée à la fois.</p></div>
+        <span class="manual-chip">MODE MANUEL</span>
+      </div>
+
+      <div class="source-grid">
+        <article class="source-card pv-card" id="card-pv">
+          <div class="source-card-top"><span class="source-icon">☀</span><span class="state-badge">INACTIVE</span></div>
+          <div class="source-number">SOURCE 01</div><h3>Photovoltaïque</h3><p>Production solaire PV</p>
+          <button class="select-btn" onclick="commanderSource('PV')"><span>Sélectionner cette source</span><b>↗</b></button>
+        </article>
+        <article class="source-card soc1-card" id="card-socadel1">
+          <div class="source-card-top"><span class="source-icon">ϟ</span><span class="state-badge">INACTIVE</span></div>
+          <div class="source-number">SOURCE 02</div><h3>SOCADEL 1</h3><p>Réseau électrique · arrivée 1</p>
+          <button class="select-btn" onclick="commanderSource('SOCADEL1')"><span>Sélectionner cette source</span><b>↗</b></button>
+        </article>
+        <article class="source-card soc2-card" id="card-socadel2">
+          <div class="source-card-top"><span class="source-icon">ϟ</span><span class="state-badge">INACTIVE</span></div>
+          <div class="source-number">SOURCE 03</div><h3>SOCADEL 2</h3><p>Réseau électrique · arrivée 2</p>
+          <button class="select-btn" onclick="commanderSource('SOCADEL2')"><span>Sélectionner cette source</span><b>↗</b></button>
+        </article>
+      </div>
+
+      <section class="stop-panel">
+        <div class="stop-symbol">■</div><div class="stop-copy"><span class="eyebrow">COMMANDE PRIORITAIRE</span><h3>Arrêt général</h3><p>Envoie la commande STOP pour désactiver les trois relais.</p></div>
+        <button class="stop-btn" onclick="arreterSysteme()">ARRÊTER LES SOURCES <span>⏻</span></button>
+      </section>
+
+      <div class="bottom-grid">
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">JOURNAL</span><h3>Activité récente</h3></div><button class="text-btn" onclick="afficherPage('history')">Voir tout →</button></div>
+          <ul id="history-list"><li class="empty-history">Aucune opération enregistrée.</li></ul>
+        </section>
+        <section class="panel system-panel">
+          <div class="panel-heading"><div><span class="eyebrow">DIAGNOSTIC</span><h3>État de communication</h3></div></div>
+          <div class="system-row"><span>Application MQTT</span><strong id="mqtt-status" class="offline">Déconnectée</strong></div>
+          <div class="system-row"><span>Serveur EMQX</span><strong id="broker-status" class="offline">Non connecté</strong></div>
+          <div class="system-row"><span>ESP32</span><strong id="esp-status" class="offline">En attente</strong></div>
+          <div class="system-row"><span>Fonctionnement</span><strong class="online">Manuel</strong></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="page" id="sources">
+      <div class="page-intro"><span class="eyebrow">PILOTAGE</span><h2>Gestion des sources</h2><p>Choisissez une source pour transmettre une commande à l'ESP32.</p></div>
+      <div class="source-grid compact-source-grid">
+        <article class="source-card pv-card" id="card-pv-secondary"><div class="source-card-top"><span class="source-icon">☀</span><span class="state-badge">INACTIVE</span></div><div class="source-number">SOURCE 01</div><h3>Photovoltaïque</h3><p>Production solaire PV</p><button class="select-btn" onclick="commanderSource('PV')"><span>Activer PV</span><b>↗</b></button></article>
+        <article class="source-card soc1-card" id="card-socadel1-secondary"><div class="source-card-top"><span class="source-icon">ϟ</span><span class="state-badge">INACTIVE</span></div><div class="source-number">SOURCE 02</div><h3>SOCADEL 1</h3><p>Réseau électrique · arrivée 1</p><button class="select-btn" onclick="commanderSource('SOCADEL1')"><span>Activer SOCADEL 1</span><b>↗</b></button></article>
+        <article class="source-card soc2-card" id="card-socadel2-secondary"><div class="source-card-top"><span class="source-icon">ϟ</span><span class="state-badge">INACTIVE</span></div><div class="source-number">SOURCE 03</div><h3>SOCADEL 2</h3><p>Réseau électrique · arrivée 2</p><button class="select-btn" onclick="commanderSource('SOCADEL2')"><span>Activer SOCADEL 2</span><b>↗</b></button></article>
+      </div>
+      <section class="stop-panel"><div class="stop-symbol">■</div><div class="stop-copy"><span class="eyebrow">COMMANDE PRIORITAIRE</span><h3>Arrêt général</h3><p>Désactive les trois relais via la commande MQTT STOP.</p></div><button class="stop-btn" onclick="arreterSysteme()">ARRÊTER LES SOURCES <span>⏻</span></button></section>
+    </section>
+
+    <section class="page" id="history">
+      <section class="panel history-panel"><div class="panel-heading"><div><span class="eyebrow">TRAÇABILITÉ</span><h2>Historique des commutations</h2></div><button class="text-btn" onclick="effacerHistorique()">Effacer l'historique</button></div><p class="panel-note">Les événements de cette session sont affichés ci-dessous.</p><ul id="full-history"><li class="empty-history">Aucune opération enregistrée.</li></ul></section>
+    </section>
+
+    <section class="page" id="settings">
+      <div class="page-intro"><span class="eyebrow">CONFIGURATION</span><h2>Paramètres MQTT</h2><p>Renseignez les paramètres de votre déploiement EMQX Cloud.</p></div>
+      <div class="settings-grid">
+        <section class="panel settings-panel">
+          <div class="panel-heading"><div><span class="eyebrow">CONNEXION SÉCURISÉE</span><h3>Serveur MQTT sur WebSocket TLS</h3></div><span class="secure-chip">WSS / TLS</span></div>
+          <form id="mqtt-settings-form">
+            <label for="mqtt-host">Adresse du serveur (sans https://)</label>
+            <input id="mqtt-host" name="host" type="text" placeholder="votre-deploiement.emqxsl.com" autocomplete="url" required>
+            <div class="form-row">
+              <div><label for="mqtt-port">Port WSS</label><input id="mqtt-port" name="port" type="number" value="8084" required></div>
+              <div><label for="mqtt-path">Chemin WebSocket</label><input id="mqtt-path" name="path" type="text" value="/mqtt" required></div>
+            </div>
+            <label for="mqtt-username">Nom d'utilisateur MQTT</label>
+            <input id="mqtt-username" name="username" type="text" placeholder="commutateur_user" autocomplete="username" required>
+            <label for="mqtt-password">Mot de passe MQTT</label>
+            <input id="mqtt-password" name="password" type="password" placeholder="Saisir le mot de passe MQTT" autocomplete="new-password" required>
+            <div class="form-row">
+              <div><label for="topic-command">Topic de commande</label><input id="topic-command" name="commandTopic" type="text" value="commutateur/commande" required></div>
+              <div><label for="topic-state">Topic d'état</label><input id="topic-state" name="stateTopic" type="text" value="commutateur/etat" required></div>
+            </div>
+            <div class="settings-actions"><button class="primary-btn" type="submit">Enregistrer et connecter <span>↗</span></button><button class="secondary-btn" type="button" id="disconnect-btn">Déconnecter</button></div>
+            <p class="form-feedback" id="settings-feedback" role="status">Les paramètres ne sont pas encore configurés.</p>
+          </form>
+        </section>
+        <aside class="panel info-panel">
+          <span class="info-icon">ⓘ</span><h3>Informations importantes</h3>
+          <ul>
+            <li>Utilisez le port <strong>8084</strong> et le chemin <strong>/mqtt</strong> pour EMQX Cloud en WSS.</li>
+            <li>Le client ID doit correspondre à l'autorisation configurée : <strong>application_commutateur</strong>.</li>
+            <li>Les commandes envoyées sont : <strong>PV</strong>, <strong>SOCADEL1</strong>, <strong>SOCADEL2</strong> et <strong>STOP</strong>.</li>
+            <li>Le serveur ESP32 doit publier son état sur le topic indiqué.</li>
+          </ul>
+          <div class="security-note"><strong>Confidentialité</strong><p>Le mot de passe est enregistré dans le stockage local de ce navigateur pour permettre la reconnexion. Ne partagez pas cet appareil ni le profil du navigateur. Pour un déploiement public, préférez une authentification temporaire ou un service intermédiaire sécurisé.</p></div>
+        </aside>
+      </div>
+      <section class="panel system-panel settings-status"><div class="panel-heading"><h3>État de la liaison</h3></div><div class="system-row"><span>Connexion MQTT</span><strong id="settings-mqtt-status" class="offline">Déconnectée</strong></div><div class="system-row"><span>Dernier état reçu</span><strong id="settings-last-state">Aucun</strong></div></section>
+    </section>
+
+    <footer>COMMUTATEUR INTELLIGENT <span>•</span> SUPERVISION ÉNERGÉTIQUE IoT</footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(() => console.log("Application prête à être installée."))
+            .catch(error => console.error("Erreur Service Worker :", error));
+    });
+}
+</script>
+
+</body>
+</html>
