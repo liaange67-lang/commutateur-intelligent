@@ -1,0 +1,12 @@
+{
+  "name": "Commutateur Intelligent",
+  "short_name": "Commutateur",
+  "description": "Application de commande à distance de trois sources d'alimentation électrique.",
+  "start_url": "/commutateur-intelligent./",
+  "scope": "/commutateur-intelligent./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0b1728",
+  "icons": []
+}
