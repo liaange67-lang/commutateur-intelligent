@@ -8,5 +8,16 @@
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#0b1728",
-  "icons": []
+  "icons": [
+  {
+    "src": "https://liaange67-lang.github.io/commutateur-intelligent/logo.jpeg",
+    "sizes": "192x192",
+    "type": "image/png"
+  },
+  {
+    "src": "https://liaange67-lang.github.io/commutateur-intelligent/logo.jpeg",
+    "sizes": "512x512",
+    "type": "image/png"
+  }
+]
 }
