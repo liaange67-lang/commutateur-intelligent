@@ -1,4 +1,4 @@
-const CACHE_NAME = "commutateur-v1";
+const CACHE_NAME = "commutateur-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -6,7 +6,7 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./app.js",
   "./manifest.json",
-  "./logo.jpeg",
+  "./logo.png",
 ];
 
 self.addEventListener("install", event => {
